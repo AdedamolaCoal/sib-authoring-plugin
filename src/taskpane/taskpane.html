@@ -1,55 +1,118 @@
 <!-- Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT License. -->
-<!-- This file shows how to design a first-run page that provides a welcome screen to the user about the features of the add-in. -->
+<!-- SIB Authoring Add-in - Question Authoring Interface -->
 
-<!DOCTYPE html>
+<!doctype html>
 <html>
-
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Contoso Task Pane Add-in</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SIB Authoring</title>
 
     <!-- Office JavaScript API -->
-    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <script
+      type="text/javascript"
+      src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"
+    ></script>
 
     <!-- For more information on Fluent UI, visit https://developer.microsoft.com/fluentui#/. -->
-    <link rel="stylesheet" href="https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/office-ui-fabric-core/11.1.0/css/fabric.min.css"/>
+    <link
+      rel="stylesheet"
+      href="https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/office-ui-fabric-core/11.1.0/css/fabric.min.css"
+    />
 
     <!-- Template styles -->
     <link href="taskpane.css" rel="stylesheet" type="text/css" />
-</head>
+  </head>
 
-<body class="ms-font-m ms-welcome ms-Fabric">
-    <header class="ms-welcome__header ms-bgColor-neutralLighter">
-        <img width="90" height="90" src="../../assets/logo-filled.png" alt="Contoso" title="Contoso" />
-        <h1 class="ms-font-su">Welcome</h1>
+  <body class="ms-font-m ms-Fabric">
+    <header class="ms-welcome__header">
+      <h1 class="ms-font-xl">SIB Question Authoring</h1>
+      <p class="ms-font-m ms-fontColor-neutralSecondary">
+        Create questions using text-based format
+      </p>
     </header>
-    <section id="sideload-msg" class="ms-welcome__main">
-        <h2 class="ms-font-xl">Please <a target="_blank" href="https://learn.microsoft.com/office/dev/add-ins/testing/test-debug-office-add-ins#sideload-an-office-add-in-for-testing">sideload</a> your add-in to see app body.</h2>
-    </section>
-    <main id="app-body" class="ms-welcome__main" style="display: none;">
-        <h2 class="ms-font-xl"> Discover what Office Add-ins can do for you today! </h2>
-        <ul class="ms-List ms-welcome__features">
-            <li class="ms-ListItem">
-                <i class="ms-Icon ms-Icon--Ribbon ms-font-xl"></i>
-                <span class="ms-font-m">Achieve more with Office integration</span>
-            </li>
-            <li class="ms-ListItem">
-                <i class="ms-Icon ms-Icon--Unlock ms-font-xl"></i>
-                <span class="ms-font-m">Unlock features and functionality</span>
-            </li>
-            <li class="ms-ListItem">
-                <i class="ms-Icon ms-Icon--Design ms-font-xl"></i>
-                <span class="ms-font-m">Create and visualize like a pro</span>
-            </li>
-        </ul>
-        <p class="ms-font-l">Modify the source files, then click <b>Run</b>.</p>
-        <div role="button" id="run" class="ms-welcome__action ms-Button ms-Button--hero ms-font-xl">
-            <span class="ms-Button-label">Run</span>
-        </div>
-        <p><label id="item-subject"></label></p>
-    </main>
-</body>
 
+    <section id="sideload-msg" class="ms-welcome__main">
+      <h2 class="ms-font-xl">
+        Please
+        <a
+          target="_blank"
+          href="https://learn.microsoft.com/office/dev/add-ins/testing/test-debug-office-add-ins#sideload-an-office-add-in-for-testing"
+          >sideload</a
+        >
+        your add-in to see app body.
+      </h2>
+    </section>
+
+    <main id="app-body" class="ms-welcome__main" style="display: none">
+      <!-- Quick Actions -->
+      <div class="action-section">
+        <h2 class="ms-font-l ms-fontWeight-semibold">Quick Actions</h2>
+        <div class="button-group">
+          <button id="insert-template-btn" class="ms-Button ms-Button--primary">
+            <span class="ms-Button-label">Insert Template</span>
+          </button>
+          <button id="parse-questions-btn" class="ms-Button ms-Button--default">
+            <span class="ms-Button-label">Parse Questions</span>
+          </button>
+          <button id="validate-questions-btn" class="ms-Button ms-Button--default">
+            <span class="ms-Button-label">Validate</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Type Selection -->
+      <div class="question-type-section">
+        <h2 class="ms-font-l ms-fontWeight-semibold">Question Types</h2>
+        <select id="question-type-select" class="ms-Dropdown">
+          <option value="">Select a question type...</option>
+        </select>
+      </div>
+
+      <!-- Template Preview -->
+      <div class="template-section">
+        <h2 class="ms-font-l ms-fontWeight-semibold">Template Preview</h2>
+        <div class="template-preview">
+          <pre id="template-preview-content" class="template-code"></pre>
+        </div>
+        <button
+          id="insert-selected-template-btn"
+          class="ms-Button ms-Button--primary"
+          style="width: 100%; margin-top: 10px"
+        >
+          <span class="ms-Button-label">Insert Selected Template</span>
+        </button>
+      </div>
+
+      <!-- Guidelines -->
+      <div class="guidelines-section">
+        <h2 class="ms-font-l ms-fontWeight-semibold">Format Guidelines</h2>
+        <div class="guidelines-content">
+          <p class="ms-font-s"><strong>Rules:</strong></p>
+          <ul class="ms-List ms-font-s">
+            <li>All questions start with <code>TYPE[]</code></li>
+            <li>Use <code>,</code> for multiple answers</li>
+            <li>Use <code>|</code> for same answers (variations)</li>
+            <li>Use <code>-></code> for ordering questions</li>
+          </ul>
+          <p class="ms-font-s"><strong>Optional Tags:</strong></p>
+          <ul class="ms-List ms-font-s">
+            <li><code>TITLE[]</code> - Question title</li>
+            <li><code>SCORE[1]</code> - Score (default: 1)</li>
+            <li><code>DL[1]</code> - Difficulty level (default: 0)</li>
+            <li><code>TAGS[]</code> - Comma-separated tags</li>
+            <li><code>PENALTY[-1]</code> - Penalty score</li>
+            <li><code>WORDS[500]</code> - Word limit (for essays)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Results/Status -->
+      <div id="status-section" class="status-section" style="display: none">
+        <h2 class="ms-font-l ms-fontWeight-semibold">Status</h2>
+        <div id="status-content" class="status-content"></div>
+      </div>
+    </main>
+  </body>
 </html>
